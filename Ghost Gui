@@ -44,6 +44,11 @@ Frame2.Visible = false
 local Frame2UICorner = UICorner1:Clone()
 Frame2UICorner.Parent = Frame2
 
+local UIListLayout1 = Instance.new("UIListLayout")
+UIListLayout1.Parent = Frame2
+UIListLayout1.Padding = UDim.new(-2.35,0)
+UIListLayout1.SortOrder = "LayoutOrder"
+
 local TextButton1 = Instance.new("TextButton") 
 TextButton1.Parent = Frame1
 TextButton1.Name = "Open"
@@ -67,10 +72,14 @@ else
 end
 end)
 
+
+
 local ContentPositionZ = 0
+local Current_Layout = 0
+local Current_Parent = nil
 function AddContent(type, text, script, script2)
  if text == nil then
-    text = "Text"
+    text = ""
  end
  if script == nil then
     script = ""
@@ -78,19 +87,81 @@ function AddContent(type, text, script, script2)
  if script2 == nil then
     script2 = ""
  end
+ 
+ if type == "Title" then
+    TextLabel1.Text = text
+    return
+ end
+ 
+ for i, v in pairs((Current_Parent or Frame2):GetChildren()) do
+   if v:IsA("Frame") and v:FindFirstChild("UICorner") then
+      v:FindFirstChild("UICorner"):Destroy()
+   end
+ end
+ 
  local Frame = Instance.new("Frame") 
- Frame.Parent = Frame2
+ Frame.Parent = Current_Parent or Frame2
  Frame.BackgroundColor3 = Color3.fromRGB(33,33,33)
  Frame.BorderSizePixel = 0
  Frame.Position = UDim2.new(0,0,ContentPositionZ)
- Frame.Size = UDim2.new(1,0,11,0)
-
+ Frame.Size = UDim2.new(1,0,12,0)
+ 
  local UICorner = Instance.new("UICorner") 
  UICorner.Parent = Frame
  UICorner.CornerRadius = UDim.new(0.15,0)
-
+ 
  local RETURN = nil
- if type == "TextLabel" then
+ if type == "Tab" then
+    Current_Layout += 1
+    Current_Parent = Frame
+    Frame.Name = "Tab"
+    Frame.Parent = Frame2
+    Frame.BackgroundColor3 = Color3.fromRGB(53,53,53)
+    Frame.LayoutOrder = Current_Layout
+    local ChildFrames = {}
+    local TextLabel = Instance.new("TextLabel") 
+    TextLabel.Parent = Frame
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Position = UDim2.new(0.1,0,0.15)
+    TextLabel.Size = UDim2.new(0.8,0,0.7,0)
+    TextLabel.Font = Enum.Font.SourceSansBold
+    TextLabel.TextColor3 = Color3.fromRGB(248,248,248)
+    TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+    TextLabel.Text = text
+    TextLabel.TextSize = 18
+    TextLabel.TextScaled = false
+    TextLabel.TextWrapped = true
+    
+    local TextButton = Instance.new("TextButton") 
+    TextButton.Parent = Frame
+    TextButton.BackgroundTransparency = 1
+    TextButton.Position = UDim2.new(0.83,0,0.15)
+    TextButton.Size = UDim2.new(0.15,0,0.7,0)
+    TextButton.Font = Enum.Font.SourceSansBold
+    TextButton.TextColor3 = Color3.fromRGB(248,248,248)
+    TextButton.Text = "v"
+    TextButton.TextSize = 18
+    TextButton.TextScaled = false
+    TextButton.TextWrapped = false
+    
+    TextButton.MouseButton1Click:Connect(function()
+    if TextButton.Text == "v" then
+       TextButton.Text = "—"
+       for i, v in pairs(Frame:GetChildren()) do
+         if v:IsA("Frame") then
+            table.insert(ChildFrames, v)
+            v.Parent = Frame.Parent
+            v.LayoutOrder = Frame.LayoutOrder
+         end
+       end
+    else
+       TextButton.Text = "v"
+       for i, v in pairs(ChildFrames) do
+         v.Parent = Frame
+       end
+    end
+    end)
+ elseif type == "TextLabel" then
     local TextLabel = Instance.new("TextLabel") 
     TextLabel.Parent = Frame
     TextLabel.BackgroundTransparency = 1
@@ -127,7 +198,7 @@ function AddContent(type, text, script, script2)
     TextButton.Parent = Frame
     TextButton.BackgroundTransparency = 0
     TextButton.Position = UDim2.new(0.1,0,0.15)
-    TextButton.Size = UDim2.new(0.8,0,0.7,0)
+    TextButton.Size = UDim2.new(0.8,0,0.6,0)
     TextButton.Font = Enum.Font.SourceSansBold
     TextButton.TextColor3 = Color3.fromRGB(248,248,248)
     TextButton.Text = text
@@ -142,7 +213,7 @@ function AddContent(type, text, script, script2)
     TextButton.MouseButton1Click:Connect(function()
     loadstring(script)()
     end)
- elseif type == "Toogle" then
+ elseif type == "Toogle" or type == "Toggle" then
     local TextLabel = Instance.new("TextLabel") 
     TextLabel.Parent = Frame
     TextLabel.BackgroundTransparency = 1
@@ -339,8 +410,22 @@ function AddContent(type, text, script, script2)
     Frame2.Parent = Frame
     Frame2.BackgroundColor3 = Color3.fromRGB(33,33,33)
     Frame2.BackgroundTransparency = 1
-    Frame2.Position = UDim2.new(0,0,0)
-    Frame2.Size = UDim2.new(1,0,1)
+    Frame2.Position = UDim2.new(0.91,0,0.125)
+    Frame2.Size = UDim2.new(0.6,0,2.7,0)
+    Frame2.Visible = false
+    
+    local ScrollingFrame = Instance.new("ScrollingFrame")
+    ScrollingFrame.Parent = Frame2
+    ScrollingFrame.BackgroundColor3 = Color3.fromRGB(33,33,33)
+    ScrollingFrame.BackgroundTransparency = 1
+    ScrollingFrame.Position = UDim2.new(0, 0, 0)
+    ScrollingFrame.Size = UDim2.new(1, 0, 1)
+    ScrollingFrame.CanvasSize = UDim2.new(0, 0, 1, 0)
+    ScrollingFrame.ScrollBarThickness = 0
+
+    local UIListLayout = Instance.new("UIListLayout")
+    UIListLayout.Parent = ScrollingFrame
+    UIListLayout.Padding = UDim.new(0.0001,0)
     
     local TextButton = Instance.new("TextButton") 
     TextButton.Parent = Frame
@@ -361,29 +446,51 @@ function AddContent(type, text, script, script2)
     String.Archivable = true
     String.Value = text
 
-    local Button_PosZ = 0
     local function AddButton(title)
      local Button = TextButton:Clone()
-     Button.Parent = Frame2
-     Button.Position = UDim2.new(0.91, 1, Button_PosZ)
+     Button.Parent = ScrollingFrame
+     Button.Position = UDim2.new(0, 1, 0)
+     Button.Size = UDim2.new(0,100,0,25)
      Button.Text = title
      Button.ZIndex = 100
+     Button.TextScaled = true
+     Button.TextWrapped = true
+     local Padding = Instance.new("UIPadding")
+     Padding.PaddingLeft = UDim.new(0, 10)
+     Padding.PaddingRight = UDim.new(0, 10)
+     Padding.PaddingTop = UDim.new(0, 5)
+     Padding.PaddingBottom = UDim.new(0, 5)
+     Padding.Parent = Button
      Button.MouseButton1Click:Connect(function()
      TextButton.Text = Button.Text
      String.Value = Button.Text
-     Frame2:ClearAllChildren()
+     Frame2.Visible = false
+     for i, v in pairs(ScrollingFrame:GetChildren()) do
+       if not v:IsA("UIListLayout") then
+          v:Destroy()
+       end
+     end
      end)
-     Button_PosZ += 0.74
     end
 
     TextButton.MouseButton1Click:Connect(function()
-    if #Frame2:GetChildren() > 0 then
-       Frame2:ClearAllChildren()
+    if (#ScrollingFrame:GetChildren() - 1) > 0 then
+       Frame2.Visible = false
+       for i, v in pairs(ScrollingFrame:GetChildren()) do
+         if not v:IsA("UIListLayout") then
+            v:Destroy()
+         end
+       end
        return
     end
-    Button_PosZ = 0.125
+    Frame2.Visible = true
+    ScrollingFrame.CanvasPosition = Vector2.new(0,0)
+    ScrollingFrame.CanvasSize = UDim2.new(0, 0, 1, 0)
     for i = 1, #script do
       AddButton(script[i])
+      if i >= 4 and #script > 4 then
+         ScrollingFrame.CanvasSize += UDim2.new(0, 0, 0.25, 0)
+      end
     end
     end)
     RETURN = String
