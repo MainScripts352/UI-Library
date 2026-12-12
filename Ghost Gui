@@ -259,7 +259,7 @@ function AddContent(type, text, script, script2)
     end
     end)
     local BetterLoopOperator = false
-    game:GetService("RunService").RenderStepped:Connect(function()
+    game:GetService("RunService").Heartbeat:Connect(function()
     if Toogle == true and BetterLoopOperator == false then
        BetterLoopOperator = true
        pcall(function()
