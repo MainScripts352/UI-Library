@@ -251,6 +251,11 @@ function AddContent(type, text, script, script2)
        TextButton.TextSize = 24
        TextButton.Position = UDim2.new(0.805,0,0.15)
        Toogle = false
+       if script2 then
+          pcall(function()
+          loadstring(script2)()
+          end)
+       end
     end
     end)
     local BetterLoopOperator = false
