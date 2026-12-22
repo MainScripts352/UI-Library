@@ -449,7 +449,11 @@ function AddContent(type, text, script, script2)
     local String = Instance.new("StringValue")
     String.Parent = Frame
     String.Archivable = true
-    String.Value = script[1]
+    String.Value = ""
+    
+    if script[1] then
+       String.Value = script[1]
+    end
 
     local function AddButton(title)
      local Button = TextButton:Clone()
